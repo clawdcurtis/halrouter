@@ -2,7 +2,7 @@
 """
 halrouter/mcp_server.py -- MCP server exposing other Hermes agents as tools.
 
-Reads ~/data/agent-capabilities.yaml at startup and registers one MCP tool
+Reads ~/data/agent-capabilities.json at startup and registers one MCP tool
 per capability entry. Each tool routes a message to the appropriate agent's
 API server and returns the response.
 
@@ -12,7 +12,7 @@ Hermes spawns this as a subprocess via mcp_servers in config.yaml:
       halrouter:
         command: "/home/hermes/src/clawdcurtis/halrouter/mcp_server.py"
 
-Reload with /reload-mcp after updating agent-capabilities.yaml.
+Reload with /reload-mcp after updating agent-capabilities.json.
 """
 
 from __future__ import annotations
@@ -28,7 +28,6 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-import yaml
 from mcp.server.fastmcp import FastMCP
 
 logging.basicConfig(level=logging.INFO, stream=sys.stderr,
@@ -49,7 +48,7 @@ PROFILE_TO_PORT: dict[str, int] = {
     "shorf": 8646,
 }
 
-CAPABILITIES_FILE = Path.home() / "data" / "agent-capabilities.yaml"
+CAPABILITIES_FILE = Path.home() / "data" / "agent-capabilities.json"
 
 
 def load_capabilities() -> dict[str, Any]:
@@ -57,7 +56,7 @@ def load_capabilities() -> dict[str, Any]:
         log.error("Capabilities file not found: %s", CAPABILITIES_FILE)
         return {}
     with CAPABILITIES_FILE.open() as f:
-        data = yaml.safe_load(f) or {}
+        data = json.load(f)
     return data.get("tools", {})
 
 
