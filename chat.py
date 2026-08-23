@@ -3,11 +3,11 @@
 halrouter/chat.py -- multi-turn conversation client for Hermes agent API servers.
 
 Usage:
-    python chat.py <port>
-    python chat.py 8642          # talk to rex
-    python chat.py 8646          # talk to shorf
+    python chat.py <agent>
+    python chat.py rex
+    python chat.py shorf
 
-The agent's API key is fetched from Doppler using the port-to-profile mapping.
+The agent's API key is fetched from Doppler using the agent's profile name.
 Session continuity is maintained via X-Hermes-Session-Id across turns.
 """
 
@@ -19,12 +19,12 @@ import tempfile
 
 BASE_HOST = "http://172.17.0.1"
 
-PORT_TO_PROFILE = {
-    8642: "rex",
-    8643: "zoe",
-    8644: "ned",
-    8645: "joe",
-    8646: "shorf",
+PROFILE_TO_PORT = {
+    "rex":   8642,
+    "zoe":   8643,
+    "ned":   8644,
+    "joe":   8645,
+    "shorf": 8646,
 }
 
 
@@ -82,20 +82,16 @@ def chat(message: str, port: int, api_key: str, session_id: str = None):
 
 def main():
     if len(sys.argv) < 2:
-        print(f"Usage: {sys.argv[0]} <port>")
-        print(f"Known ports: {', '.join(str(p) for p in PORT_TO_PROFILE)}")
+        print(f"Usage: {sys.argv[0]} <agent>")
+        print(f"Known agents: {', '.join(PROFILE_TO_PORT)}")
         sys.exit(1)
 
-    try:
-        port = int(sys.argv[1])
-    except ValueError:
-        print(f"Error: port must be an integer, got '{sys.argv[1]}'")
+    profile = sys.argv[1].lower()
+    if profile not in PROFILE_TO_PORT:
+        print(f"Error: unknown agent '{profile}'. Known agents: {', '.join(PROFILE_TO_PORT)}")
         sys.exit(1)
 
-    profile = PORT_TO_PROFILE.get(port)
-    if not profile:
-        print(f"Warning: port {port} not in known profile map, using generic key lookup")
-        profile = str(port)
+    port = PROFILE_TO_PORT[profile]
 
     print(f"Connecting to agent '{profile}' at {BASE_HOST}:{port}")
     api_key = get_api_key(profile)
